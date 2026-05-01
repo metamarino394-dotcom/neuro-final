@@ -1,0 +1,1298 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Neuro Trading AI Platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: trading
+    description: Trading operations
+  - name: stats
+    description: Statistics and analytics
+  - name: reviews
+    description: User reviews
+  - name: contact
+    description: Contact form
+  - name: registration
+    description: User registration with KYC
+  - name: kyc
+    description: Live KYC verification
+  - name: admin
+    description: Admin team operations
+  - name: chatbot
+    description: AI assistant chatbot
+  - name: storage
+    description: Object storage upload and serving
+  - name: monitors
+    description: Real-time market monitors
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /trading/live-stats:
+    get:
+      operationId: getLiveStats
+      tags: [trading]
+      summary: Get live trading statistics
+      responses:
+        "200":
+          description: Live stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveStats"
+
+  /trading/performance:
+    get:
+      operationId: getPerformanceData
+      tags: [trading]
+      summary: Get historical performance data
+      responses:
+        "200":
+          description: Performance data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PerformanceData"
+
+  /trading/ai-signals:
+    get:
+      operationId: getAISignals
+      tags: [trading]
+      summary: Get current AI trade signals
+      responses:
+        "200":
+          description: AI signals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AISignalsResponse"
+
+  /trading/portfolio-growth:
+    get:
+      operationId: getPortfolioGrowth
+      tags: [trading]
+      summary: Get portfolio growth simulation
+      responses:
+        "200":
+          description: Portfolio growth data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioGrowthResponse"
+
+  /stats/platform:
+    get:
+      operationId: getPlatformStats
+      tags: [stats]
+      summary: Get platform statistics
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformStats"
+
+  /reviews:
+    get:
+      operationId: getReviews
+      tags: [reviews]
+      summary: Get user reviews
+      responses:
+        "200":
+          description: Reviews list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewsResponse"
+
+  /contact:
+    post:
+      operationId: submitContact
+      tags: [contact]
+      summary: Submit contact form
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactFormBody"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactFormResponse"
+
+  /monitors/whale-tracker:
+    get:
+      operationId: getWhaleTracker
+      tags: [monitors]
+      summary: Live institutional/whale trade tracker
+      responses:
+        "200":
+          description: Whale trades
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WhaleTrackerResponse"
+
+  /monitors/market-heatmap:
+    get:
+      operationId: getMarketHeatmap
+      tags: [monitors]
+      summary: Live market heatmap by sector and asset
+      responses:
+        "200":
+          description: Heatmap
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketHeatmapResponse"
+
+  /monitors/order-book:
+    get:
+      operationId: getOrderBook
+      tags: [monitors]
+      summary: Live order book depth
+      responses:
+        "200":
+          description: Order book
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderBookResponse"
+
+  /monitors/ai-pulse:
+    get:
+      operationId: getAIPulse
+      tags: [monitors]
+      summary: AI processing pulse - data points/second, models active, latency
+      responses:
+        "200":
+          description: AI pulse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AIPulseResponse"
+
+  /monitors/leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [monitors]
+      summary: Anonymized leaderboard of top earners (last 30 days)
+      responses:
+        "200":
+          description: Leaderboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaderboardResponse"
+
+  /registration/start:
+    post:
+      operationId: startRegistration
+      tags: [registration]
+      summary: Start user registration and create KYC session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartRegistrationBody"
+      responses:
+        "200":
+          description: Registration started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StartRegistrationResponse"
+        "400":
+          description: Invalid data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Email already registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /kyc/session/{token}:
+    get:
+      operationId: getKycSession
+      tags: [kyc]
+      summary: Get KYC session details and progress
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Session info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KycSessionResponse"
+        "404":
+          description: Not found or expired
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /kyc/session/{token}/document-type:
+    post:
+      operationId: setKycDocumentType
+      tags: [kyc]
+      summary: Set the document type chosen (id_card or passport)
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetDocumentTypeBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KycSessionResponse"
+
+  /kyc/session/{token}/capture:
+    post:
+      operationId: addKycCapture
+      tags: [kyc]
+      summary: Save a captured KYC image (already uploaded to object storage)
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddCaptureBody"
+      responses:
+        "200":
+          description: Capture saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KycSessionResponse"
+
+  /kyc/session/{token}/complete:
+    post:
+      operationId: completeKycSession
+      tags: [kyc]
+      summary: Mark the KYC session as complete and notify the admin team
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompleteKycResponse"
+
+  /kyc/session/{token}/qr:
+    get:
+      operationId: getKycQrCode
+      tags: [kyc]
+      summary: Generate QR code data URL for continuing KYC on phone
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: QR code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QrCodeResponse"
+
+  /kyc/session/{token}/verification:
+    get:
+      operationId: getKycVerificationResult
+      tags: [kyc]
+      summary: Get the AI verification result and extracted data for the session
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KycVerificationResponse"
+
+  /kyc/session/{token}/liveness-challenge:
+    get:
+      operationId: getKycLivenessChallenge
+      tags: [kyc]
+      summary: Get a randomized active liveness challenge sequence
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Liveness challenge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LivenessChallengeResponse"
+
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Admin team login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginBody"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLoginResponse"
+        "401":
+          description: Invalid password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/me:
+    get:
+      operationId: getAdminMe
+      tags: [admin]
+      summary: Verify admin session
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminMeResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/logout:
+    post:
+      operationId: adminLogout
+      tags: [admin]
+      summary: Admin logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimpleSuccessResponse"
+
+  /admin/users:
+    get:
+      operationId: getAdminUsers
+      tags: [admin]
+      summary: List all registered users
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pending, approved, rejected, all]
+      responses:
+        "200":
+          description: User list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUsersResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/users/{id}:
+    get:
+      operationId: getAdminUserDetail
+      tags: [admin]
+      summary: Get full user detail with KYC images
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserDetailResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/users/{id}/approve:
+    post:
+      operationId: approveAdminUser
+      tags: [admin]
+      summary: Approve user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimpleSuccessResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/users/{id}/reject:
+    post:
+      operationId: rejectAdminUser
+      tags: [admin]
+      summary: Reject user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RejectUserBody"
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimpleSuccessResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/users/{id}/rerun-verification:
+    post:
+      operationId: rerunAdminUserVerification
+      tags: [admin]
+      summary: Re-run AI KYC verification for a user (creates a new audit ledger entry)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Verification re-run
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RerunVerificationResponse"
+        "400":
+          description: No KYC session or no captures to verify
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /chatbot/message:
+    post:
+      operationId: sendChatbotMessage
+      tags: [chatbot]
+      summary: Send a message to the AI assistant (SSE stream)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatbotMessageBody"
+      responses:
+        "200":
+          description: SSE stream
+          content:
+            text/event-stream: {}
+
+  /storage/uploads/request-url:
+    post:
+      tags: [storage]
+      operationId: requestUploadUrl
+      summary: Request a presigned URL for file upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadUrlRequest'
+      responses:
+        '200':
+          description: Presigned URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadUrlResponse'
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /storage/public-objects/{filePath}:
+    get:
+      tags: [storage]
+      operationId: getPublicObject
+      summary: Serve a public asset
+      parameters:
+        - name: filePath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Object content.
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /storage/objects/{objectPath}:
+    get:
+      tags: [storage]
+      operationId: getStorageObject
+      summary: Serve a private object entity
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Object content.
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    SimpleSuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success]
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: string
+      required: [error]
+
+    LiveStats:
+      type: object
+      properties:
+        winRate: { type: number }
+        totalProfit: { type: number }
+        activeTrades: { type: integer }
+        profitToday: { type: number }
+        profitThisMonth: { type: number }
+        successfulTrades: { type: integer }
+        averageROI: { type: number }
+        lastUpdated: { type: string }
+      required: [winRate, totalProfit, activeTrades, profitToday, profitThisMonth, successfulTrades, averageROI, lastUpdated]
+
+    PerformanceDataPoint:
+      type: object
+      properties:
+        month: { type: string }
+        profit: { type: number }
+        trades: { type: integer }
+        winRate: { type: number }
+      required: [month, profit, trades, winRate]
+
+    PerformanceData:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/PerformanceDataPoint"
+        totalReturn: { type: number }
+      required: [data, totalReturn]
+
+    AISignal:
+      type: object
+      properties:
+        id: { type: string }
+        asset: { type: string }
+        action:
+          type: string
+          enum: [BUY, SELL, HOLD]
+        confidence: { type: number }
+        targetPrice: { type: number }
+        currentPrice: { type: number }
+        expectedReturn: { type: number }
+        timeframe: { type: string }
+        timestamp: { type: string }
+      required: [id, asset, action, confidence, targetPrice, currentPrice, expectedReturn, timeframe, timestamp]
+
+    AISignalsResponse:
+      type: object
+      properties:
+        signals:
+          type: array
+          items:
+            $ref: "#/components/schemas/AISignal"
+      required: [signals]
+
+    PortfolioGrowthPoint:
+      type: object
+      properties:
+        day: { type: integer }
+        value: { type: number }
+        benchmark: { type: number }
+      required: [day, value, benchmark]
+
+    PortfolioGrowthResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/PortfolioGrowthPoint"
+        initialInvestment: { type: number }
+        currentValue: { type: number }
+        totalReturn: { type: number }
+      required: [data, initialInvestment, currentValue, totalReturn]
+
+    PlatformStats:
+      type: object
+      properties:
+        totalUsers: { type: integer }
+        totalProfitGenerated: { type: number }
+        averageWinRate: { type: number }
+        countriesServed: { type: integer }
+        yearsActive: { type: integer }
+        totalTrades: { type: integer }
+        averageMonthlyReturn: { type: number }
+        assetsTraded: { type: integer }
+      required: [totalUsers, totalProfitGenerated, averageWinRate, countriesServed, yearsActive, totalTrades, averageMonthlyReturn, assetsTraded]
+
+    Review:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        city: { type: string }
+        country: { type: string }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        text: { type: string }
+        profitMade: { type: number }
+        monthsUsing: { type: integer }
+        verified: { type: boolean }
+        avatarInitials: { type: string }
+        date: { type: string }
+      required: [id, name, city, country, rating, text, profitMade, monthsUsing, verified, avatarInitials, date]
+
+    ReviewsResponse:
+      type: object
+      properties:
+        reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/Review"
+        averageRating: { type: number }
+        totalReviews: { type: integer }
+      required: [reviews, averageRating, totalReviews]
+
+    ContactFormBody:
+      type: object
+      properties:
+        firstName: { type: string }
+        lastName: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        country: { type: string }
+        investmentAmount: { type: string }
+        message: { type: string }
+      required: [firstName, lastName, email, country]
+
+    ContactFormResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        message: { type: string }
+        id: { type: string }
+      required: [success, message, id]
+
+    WhaleTrade:
+      type: object
+      properties:
+        id: { type: string }
+        asset: { type: string }
+        type: { type: string, enum: [BUY, SELL] }
+        amountUsd: { type: number }
+        exchange: { type: string }
+        timestamp: { type: string }
+      required: [id, asset, type, amountUsd, exchange, timestamp]
+
+    WhaleTrackerResponse:
+      type: object
+      properties:
+        trades:
+          type: array
+          items:
+            $ref: "#/components/schemas/WhaleTrade"
+        totalVolumeUsd: { type: number }
+      required: [trades, totalVolumeUsd]
+
+    HeatmapAsset:
+      type: object
+      properties:
+        symbol: { type: string }
+        sector: { type: string }
+        changePercent: { type: number }
+        marketCap: { type: number }
+      required: [symbol, sector, changePercent, marketCap]
+
+    MarketHeatmapResponse:
+      type: object
+      properties:
+        assets:
+          type: array
+          items:
+            $ref: "#/components/schemas/HeatmapAsset"
+      required: [assets]
+
+    OrderBookLevel:
+      type: object
+      properties:
+        price: { type: number }
+        size: { type: number }
+        cumulative: { type: number }
+      required: [price, size, cumulative]
+
+    OrderBookResponse:
+      type: object
+      properties:
+        symbol: { type: string }
+        spread: { type: number }
+        midPrice: { type: number }
+        bids:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderBookLevel"
+        asks:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderBookLevel"
+      required: [symbol, spread, midPrice, bids, asks]
+
+    AIPulseResponse:
+      type: object
+      properties:
+        dataPointsPerSecond: { type: number }
+        latencyMs: { type: number }
+        modelsActive: { type: integer }
+        marketsScanned: { type: integer }
+        gpusOnline: { type: integer }
+        cpuUsage: { type: number }
+        memoryUsage: { type: number }
+        signalsGeneratedToday: { type: integer }
+      required: [dataPointsPerSecond, latencyMs, modelsActive, marketsScanned, gpusOnline, cpuUsage, memoryUsage, signalsGeneratedToday]
+
+    LeaderboardEntry:
+      type: object
+      properties:
+        rank: { type: integer }
+        anonymizedName: { type: string }
+        country: { type: string }
+        profitEur: { type: number }
+        roiPercent: { type: number }
+        tier: { type: string }
+      required: [rank, anonymizedName, country, profitEur, roiPercent, tier]
+
+    LeaderboardResponse:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/LeaderboardEntry"
+      required: [entries]
+
+    StartRegistrationBody:
+      type: object
+      properties:
+        firstName: { type: string, minLength: 2 }
+        lastName: { type: string, minLength: 2 }
+        email: { type: string, format: email }
+        phone: { type: string, minLength: 5 }
+        country: { type: string, minLength: 2 }
+        password: { type: string, minLength: 8 }
+        dateOfBirth: { type: string }
+        city: { type: string }
+        address: { type: string }
+        postalCode: { type: string }
+        investmentAmount: { type: string }
+      required: [firstName, lastName, email, phone, country, password]
+
+    StartRegistrationResponse:
+      type: object
+      properties:
+        userId: { type: integer }
+        kycToken: { type: string }
+        kycUrl: { type: string }
+        expiresAt: { type: string }
+      required: [userId, kycToken, kycUrl, expiresAt]
+
+    KycSessionResponse:
+      type: object
+      properties:
+        token: { type: string }
+        status: { type: string }
+        documentType: { type: string, nullable: true }
+        userFirstName: { type: string }
+        userEmail: { type: string }
+        captures:
+          type: array
+          items:
+            $ref: "#/components/schemas/KycCaptureInfo"
+        expiresAt: { type: string }
+      required: [token, status, userFirstName, userEmail, captures, expiresAt]
+
+    KycCaptureInfo:
+      type: object
+      properties:
+        captureType: { type: string }
+        capturedAt: { type: string }
+      required: [captureType, capturedAt]
+
+    SetDocumentTypeBody:
+      type: object
+      properties:
+        documentType:
+          type: string
+          enum: [id_card, passport]
+      required: [documentType]
+
+    AddCaptureBody:
+      type: object
+      properties:
+        captureType:
+          type: string
+          enum: [document_front, document_back, face, face_frame_1, face_frame_2, face_frame_3]
+        objectPath: { type: string }
+        contentType: { type: string }
+        livenessChallenge:
+          type: string
+          nullable: true
+          enum: [neutral, smile, look_left, look_right, blink, null]
+        frameIndex:
+          type: integer
+          nullable: true
+      required: [captureType, objectPath, contentType]
+
+    CompleteKycResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        message: { type: string }
+        estimatedReviewHours: { type: integer }
+        verificationStarted: { type: boolean }
+      required: [success, message, estimatedReviewHours]
+
+    KycVerificationResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, processing, approved, review, rejected, error]
+        decision:
+          type: string
+          nullable: true
+        summary:
+          type: string
+          nullable: true
+        flags:
+          type: array
+          items: { type: string }
+        scores:
+          type: object
+          nullable: true
+          properties:
+            documentAuthenticity: { type: integer, nullable: true }
+            faceMatch: { type: integer, nullable: true }
+            liveness: { type: integer, nullable: true }
+            fraudRisk: { type: integer, nullable: true }
+        extracted:
+          type: object
+          nullable: true
+          properties:
+            firstName: { type: string, nullable: true }
+            lastName: { type: string, nullable: true }
+            dateOfBirth: { type: string, nullable: true }
+            documentNumber: { type: string, nullable: true }
+            nationality: { type: string, nullable: true }
+            expiryDate: { type: string, nullable: true }
+            sex: { type: string, nullable: true }
+            mrz: { type: string, nullable: true }
+        completedAt:
+          type: string
+          nullable: true
+        errorMessage:
+          type: string
+          nullable: true
+      required: [status, flags]
+
+    LivenessChallengeResponse:
+      type: object
+      properties:
+        challenges:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+                enum: [neutral, smile, look_left, look_right, blink]
+              instruction: { type: string }
+            required: [key, instruction]
+        sessionTokenForFrames: { type: string }
+      required: [challenges, sessionTokenForFrames]
+
+    QrCodeResponse:
+      type: object
+      properties:
+        qrDataUrl: { type: string }
+        kycUrl: { type: string }
+      required: [qrDataUrl, kycUrl]
+
+    AdminLoginBody:
+      type: object
+      properties:
+        password: { type: string }
+      required: [password]
+
+    AdminLoginResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+      required: [success]
+
+    AdminMeResponse:
+      type: object
+      properties:
+        authenticated: { type: boolean }
+      required: [authenticated]
+
+    AdminUserSummary:
+      type: object
+      properties:
+        id: { type: integer }
+        firstName: { type: string }
+        lastName: { type: string }
+        email: { type: string }
+        country: { type: string }
+        status: { type: string }
+        createdAt: { type: string }
+        kycComplete: { type: boolean }
+      required: [id, firstName, lastName, email, country, status, createdAt, kycComplete]
+
+    AdminUsersResponse:
+      type: object
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminUserSummary"
+        counts:
+          type: object
+          properties:
+            pending: { type: integer }
+            approved: { type: integer }
+            rejected: { type: integer }
+            total: { type: integer }
+          required: [pending, approved, rejected, total]
+      required: [users, counts]
+
+    AdminCaptureDetail:
+      type: object
+      properties:
+        captureType: { type: string }
+        url: { type: string }
+        capturedAt: { type: string }
+        contentType: { type: string, nullable: true }
+        livenessChallenge: { type: string, nullable: true }
+        frameIndex: { type: integer, nullable: true }
+      required: [captureType, url, capturedAt]
+
+    AdminVerificationScores:
+      type: object
+      properties:
+        documentAuthenticity: { type: integer, nullable: true }
+        faceMatch: { type: integer, nullable: true }
+        liveness: { type: integer, nullable: true }
+        fraudRisk: { type: integer, nullable: true }
+
+    AdminVerificationExtracted:
+      type: object
+      properties:
+        firstName: { type: string, nullable: true }
+        lastName: { type: string, nullable: true }
+        dateOfBirth: { type: string, nullable: true }
+        documentNumber: { type: string, nullable: true }
+        nationality: { type: string, nullable: true }
+        expiryDate: { type: string, nullable: true }
+        sex: { type: string, nullable: true }
+        mrz: { type: string, nullable: true }
+
+    AdminVerification:
+      type: object
+      properties:
+        decision: { type: string, nullable: true }
+        startedAt: { type: string, nullable: true }
+        completedAt: { type: string, nullable: true }
+        summary: { type: string, nullable: true }
+        errorMessage: { type: string, nullable: true }
+        flags:
+          type: array
+          items: { type: string }
+        scores:
+          $ref: "#/components/schemas/AdminVerificationScores"
+        extracted:
+          $ref: "#/components/schemas/AdminVerificationExtracted"
+      required: [flags, scores, extracted]
+
+    AdminVerificationRun:
+      type: object
+      properties:
+        id: { type: integer }
+        model: { type: string }
+        triggeredBy: { type: string }
+        decision: { type: string, nullable: true }
+        documentAuthenticityScore: { type: integer, nullable: true }
+        faceMatchScore: { type: integer, nullable: true }
+        livenessScore: { type: integer, nullable: true }
+        fraudRiskScore: { type: integer, nullable: true }
+        summary: { type: string, nullable: true }
+        flags:
+          type: array
+          items: { type: string }
+        errorMessage: { type: string, nullable: true }
+        durationMs: { type: integer, nullable: true }
+        createdAt: { type: string }
+      required: [id, model, triggeredBy, flags, createdAt]
+
+    AdminUserDetailResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/AdminUserSummary"
+        phone: { type: string }
+        dateOfBirth: { type: string, nullable: true }
+        city: { type: string, nullable: true }
+        address: { type: string, nullable: true }
+        postalCode: { type: string, nullable: true }
+        investmentAmount: { type: string, nullable: true }
+        rejectionReason: { type: string, nullable: true }
+        kycSession:
+          type: object
+          nullable: true
+          properties:
+            token: { type: string }
+            status: { type: string }
+            documentType: { type: string, nullable: true }
+            startedOnDevice: { type: string, nullable: true }
+            completedAt: { type: string, nullable: true }
+          required: [token, status]
+        captures:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminCaptureDetail"
+        verification:
+          $ref: "#/components/schemas/AdminVerification"
+        verificationRuns:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminVerificationRun"
+      required: [user, phone, captures, verification, verificationRuns]
+
+    RerunVerificationResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        runId: { type: integer }
+        decision: { type: string, nullable: true }
+      required: [success]
+
+    RejectUserBody:
+      type: object
+      properties:
+        reason: { type: string }
+      required: [reason]
+
+    ChatbotMessageBody:
+      type: object
+      properties:
+        message: { type: string, minLength: 1 }
+        history:
+          type: array
+          items:
+            type: object
+            properties:
+              role: { type: string, enum: [user, assistant] }
+              content: { type: string }
+            required: [role, content]
+      required: [message, history]
+
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name: { type: string, minLength: 1 }
+        size: { type: integer, minimum: 1 }
+        contentType: { type: string, minLength: 1 }
+
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL: { type: string, format: uri }
+        objectPath: { type: string }
+        metadata:
+          $ref: '#/components/schemas/UploadUrlRequest'
